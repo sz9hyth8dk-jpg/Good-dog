@@ -1,0 +1,31 @@
+-- Run this in Supabase SQL Editor.
+create table if not exists public.profiles (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 1 and 24),
+  avatar text not null default '🐕',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.activities (
+  id uuid primary key default gen_random_uuid(),
+  activity_date date not null default (now() at time zone 'Europe/Rome')::date,
+  kind text not null check (kind in ('meal','walk')),
+  slot text not null,
+  done_at timestamptz not null default now(),
+  profile_id uuid not null references public.profiles(id) on delete restrict,
+  note text,
+  created_at timestamptz not null default now(),
+  unique (activity_date, kind, slot)
+);
+
+alter table public.profiles enable row level security;
+alter table public.activities enable row level security;
+-- MVP family-link model: anyone who can access the app can read/write family data.
+-- Do not store sensitive information in this database.
+create policy "family can read profiles" on public.profiles for select to authenticated using (true);
+create policy "family can create profiles" on public.profiles for insert to authenticated with check (true);
+create policy "family can read activities" on public.activities for select to authenticated using (true);
+create policy "family can add activities" on public.activities for insert to authenticated with check (true);
+
+alter publication supabase_realtime add table public.profiles;
+alter publication supabase_realtime add table public.activities;

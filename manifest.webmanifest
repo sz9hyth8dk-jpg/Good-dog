@@ -1,0 +1,10 @@
+{
+  "name": "Good Boy — Family Care",
+  "short_name": "Good Boy",
+  "description": "Shared family dog-care tracker",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f2eb",
+  "theme_color": "#f6f2eb",
+  "icons": []
+}
